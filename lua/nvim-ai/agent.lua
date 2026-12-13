@@ -248,7 +248,7 @@ function M.run_continue(ctx)
 		end
 
 		-- Case B: resume in a new pane and let the extension prefill the editor.
-		local contract_file = prompt.write_temp_file(prompt.build_contract())
+		local contract_file = prompt.write_temp_file(prompt.build_contract(true))
 		local prefill_file = write_raw_temp(prefill, ".txt")
 		local cmd = continue_command(resolved.id, prefill_file, contract_file)
 		local new_pane = tmux.split(cmd, cwd)
@@ -262,7 +262,7 @@ function M.run_continue(ctx)
 
 	-- Non-tmux fallback: the extension still prefills the TUI in Neovim.
 	util.notify("Not inside tmux; falling back to a Neovim terminal", vim.log.levels.WARN)
-	local contract_file = prompt.write_temp_file(prompt.build_contract())
+	local contract_file = prompt.write_temp_file(prompt.build_contract(true))
 	local prefill_file = write_raw_temp(prefill, ".txt")
 	local cmd = continue_command(resolved.id, prefill_file, contract_file)
 	if spawn_in_nvim(cmd) then

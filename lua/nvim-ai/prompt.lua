@@ -19,9 +19,21 @@ local M = {}
 ---Build only the change-file/quickfix contract, without any location sentence.
 ---This is reused when resuming a session, where the location lives in the
 ---editor prefill instead of the system prompt.
+---@param resumed boolean|nil true when the session is being continued
 ---@return string
-function M.build_contract()
+function M.build_contract(resumed)
 	local change_path = vim.fs.joinpath(vim.fn.getcwd(), config.get().change_file)
+	local scope
+	if resumed then
+		scope = "This session has been resumed: the file must only contain the changes made in the current round. "
+			.. "Changes already reported in earlier rounds must be dropped, not carried over."
+	else
+		scope = "The file must always describe the whole session: include every change you have made since the start of the session that is still present in the current state of the files. "
+			..
+		"In other words, it is the first round plus any later adjustments, minus anything that a later request replaced or reverted. "
+			..
+		"Never report only the changes from the most recent round; the file must be the complete and current picture of the session's changes."
+	end
 	local parts = {
 		"If you need to change files in order to satisfy the user request, don't just produce a summary at the end of what you have done; "
 		..
@@ -37,11 +49,7 @@ function M.build_contract()
 		"Whenever you make changes — in this round or in any later round — you must always report them in the change file described below, "
 		.. "and you must rewrite that file from scratch every time.",
 		"",
-		"The file must always describe the whole session: include every change you have made since the start of the session that is still present in the current state of the files. "
-		..
-		"In other words, it is the first round plus any later adjustments, minus anything that a later request replaced or reverted. "
-		..
-		"Never report only the changes from the most recent round; the file must be the complete and current picture of the session's changes.",
+		scope,
 		"",
 		"Produce that list of positions in the file `"
 		.. change_path
