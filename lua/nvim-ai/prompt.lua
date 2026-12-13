@@ -26,15 +26,18 @@ function M.build_contract(resumed)
 	local scope
 	if resumed then
 		scope = "This session has been resumed: the file must only contain the changes made in the current round. "
-			.. "Changes already reported in earlier rounds must be dropped, not carried over."
+				.. "Changes already reported in earlier rounds must be dropped, not carried over."
 	else
-		scope = "The file must always describe the whole session: include every change you have made since the start of the session that is still present in the current state of the files. "
-			..
-		"In other words, it is the first round plus any later adjustments, minus anything that a later request replaced or reverted. "
-			..
-		"Never report only the changes from the most recent round; the file must be the complete and current picture of the session's changes."
+		scope =
+				"The file must always describe the whole session: include every change you have made since the start of the session that is still present in the current state of the files. "
+				..
+				"In other words, it is the first round plus any later adjustments, minus anything that a later request replaced or reverted. "
+				..
+				"Never report only the changes from the most recent round; the file must be the complete and current picture of the session's changes."
 	end
 	local parts = {
+		"You can have a clear understanding of what's being done by looking at stage. Staged changes are changes the user considers approved."
+		..
 		"If you need to change files in order to satisfy the user request, don't just produce a summary at the end of what you have done; "
 		..
 		"leave as few comments in the code as possible instead, and insert the explanation directly in the change file described below. "
